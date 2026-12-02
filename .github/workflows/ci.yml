@@ -28,6 +28,10 @@ jobs:
           MONGOMS_STARTUP_TIMEOUT: "120000"
       - name: Syntax check
         run: find src routes controllers models middleware utils -name "*.js" -print0 | xargs -0 -n1 node --check
+      - name: Evaluate queue fallbacks
+        run: npm run evaluate:recommendations
+        env:
+          MONGOMS_STARTUP_TIMEOUT: "120000"
 
   web:
     runs-on: ubuntu-latest
@@ -43,4 +47,34 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install API dependencies
+        run: npm ci
+        working-directory: backend
+      - name: Install web dependencies
+        run: npm ci
+        working-directory: frontend
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Run E2E tests
+        run: npm run test:e2e
+        working-directory: frontend
+        env:
+          MONGOMS_STARTUP_TIMEOUT: "180000"
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7

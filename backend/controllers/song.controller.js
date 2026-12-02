@@ -1,7 +1,8 @@
 const songModel = require('../models/song.model')
 const id3 = require('node-id3')
 const storageService = require('../services/storage.service')
-const { MOODS, normalizeMood } = require('../utils/mood')
+const songService = require('../services/song.service')
+const { normalizeMood } = require('../utils/mood')
 
 const isMp3Buffer = (buffer) => {
     if (!buffer || buffer.length < 3) return false
@@ -113,6 +114,7 @@ const songUpload = async (req, res) => {
             posterImage: posterFile.url,
             mood
         })
+        songService.invalidateSongCache()
 
         return res.status(201).json({
             message: 'Song created successfully',
@@ -127,47 +129,26 @@ const songUpload = async (req, res) => {
 }
 
 const getSong = async (req, res) => {
-    const requestedMood = normalizeMood(req.query.mood) || 'neutral'
-
-    let songs = await songModel.find({ mood: requestedMood }).lean()
-    let resolvedMood = requestedMood
-    let fallback = false
-
-    if (songs.length === 0 && requestedMood !== 'neutral') {
-        songs = await songModel.find({ mood: 'neutral' }).lean()
-
-        if (songs.length > 0) {
-            resolvedMood = 'neutral'
-            fallback = true
-        }
-    }
+    const result = await songService.getSongsForMood(req.query.mood)
 
     return res.status(200).json({
         message: 'Song fetched successfully',
-        requestedMood,
-        resolvedMood,
-        fallback,
-        song: songs
+        requestedMood: result.requestedMood,
+        resolvedMood: result.resolvedMood,
+        fallback: result.fallback,
+        cacheHit: result.cacheHit,
+        song: result.songs
     })
 }
 
 const getLibrary = async (req, res) => {
-    const songs = await songModel
-        .find({})
-        .select('url title posterImage mood')
-        .lean()
-
-    const library = Object.fromEntries(MOODS.map((mood) => [mood, []]))
-
-    songs.forEach((song) => {
-        const mood = normalizeMood(song.mood) || 'neutral'
-        library[mood].push({ ...song, mood })
-    })
+    const result = await songService.getLibrary()
 
     return res.status(200).json({
         message: 'Library fetched successfully',
-        total: songs.length,
-        library
+        total: result.total,
+        cacheHit: result.cacheHit,
+        library: result.library
     })
 }
 

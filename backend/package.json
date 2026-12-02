@@ -7,7 +7,9 @@
     "test": "node --test",
     "build": "echo \"No build step required\"",
     "start": "node server.js",
-    "dev": "npx nodemon server.js"
+    "dev": "npx nodemon server.js",
+    "bench:cache": "node scripts/benchmark-cache.js",
+    "evaluate:recommendations": "node scripts/evaluate-recommendations.js"
   },
   "keywords": [],
   "author": "",

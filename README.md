@@ -59,6 +59,11 @@ The camera classifier currently produces Neutral, Happy, Sad or Surprised. Angry
 - Clear history removes only the signed-in user's entries.
 - A mood with no tracks safely falls back to the neutral set, and the player says so.
 
+**Cached queues**
+
+- Mood and library reads use a 30-second TTL cache. A repeated mood switch avoids MongoDB, and an upload invalidates the cached queues.
+- `/health` reports cache size, hits, misses and hit rate.
+
 **Owner Studio**
 
 - Protected `/studio` route reachable from the room header.
@@ -83,16 +88,20 @@ The camera classifier currently produces Neutral, Happy, Sad or Surprised. Angry
 | Styling | Sass | Mood themes, record-shelf layout, player bar and responsive panels |
 | Face detection | `@mediapipe/tasks-vision` 0.10.35 | Browser FaceLandmarker with blendshape output; no frames uploaded |
 | API | Node.js 22, Express 5 | REST API under `/api`, plus `/` and `/health` |
-| Database | MongoDB, Mongoose 9 | Users, songs, mood entries and the logout blacklist |
+| Database | MongoDB, Mongoose 9 | Users, songs, mood entries, the logout blacklist and the song cache source |
+| Cache | In-process TTL cache | Mood queues and the library, invalidated on upload; hit rate exposed on `/health` |
 | Auth | `jsonwebtoken`, `bcryptjs` | Cookie sessions, hashed passwords, token versioning |
 | Uploads | `multer`, `node-id3`, `@imagekit/nodejs` | MP3 and tag validation, cover extraction, ImageKit storage |
 | Hardening | `helmet`, `express-rate-limit`, CORS allowlist | Headers, per-IP limits, origin checks |
 | Hosting | Vercel, Render, MongoDB Atlas | Static web app, API service and managed database |
+| Tests | Node test runner, Supertest, Vitest, Playwright | 11 API tests, 8 classifier cases, and one browser mood flow |
 | Analytics | `@vercel/analytics` | Page analytics on the web app |
 
 ## Architecture
 
 The browser loads the React SPA from Vercel. `frontend/vercel.json` rewrites `/api/*` to the Render API and all other paths to `index.html`, including `/studio` and `/settings`. The API handles auth, song and mood routes, stores users, tracks, mood entries and revoked tokens in MongoDB, and sends audio and cover art to ImageKit.
+
+Song reads go through `song.service.js`, which normalizes the mood, checks the in-process TTL cache, falls back to the neutral set when a mood has no tracks, and caches the resolved payload. `SONG_CACHE_TTL_MS` controls the window; uploads call `invalidateSongCache()` so the next read sees the new track. The cache is deliberately per process: with one Render instance it removes the repeat-query cost without adding another service.
 
 Camera work stays local: the browser loads the MediaPipe runtime and model, opens the camera with `getUserMedia`, and runs `detectForVideo` in a `requestAnimationFrame` loop. Only the resulting mood and its source are sent to the API. Journal reads aggregate seven UTC days and return the ten most recent entries.
 
@@ -122,8 +131,11 @@ backend/
   models/                        User, Song, MoodEntry, Blacklist
   middleware/                    auth, upload, rate limits, Studio owner gate
   services/storage.service.js    ImageKit storage
+  services/songCache.js          In-process TTL cache and counters
+  services/song.service.js       Cached mood queues, fallback and library
   utils/mood.js                  Shared mood normalization
-  test/api.test.js
+  test/api.test.js               11 API tests
+  scripts/                       Cache benchmark, queue evaluation, E2E API
 frontend/
   src/app.routes.jsx             Room, Studio, Settings, auth and legal routes
   src/features/
@@ -178,6 +190,7 @@ On PowerShell, replace `cp` with `Copy-Item`.
 | `IMAGEKIT_PRIVATE_KEY` | Yes | Server-side ImageKit uploads |
 | `STUDIO_EMAIL` | No | Restricts uploads to one owner email; any signed-in listener can upload when unset |
 | `CORS_ORIGINS` | No | Comma-separated allowed browser origins; defaults to localhost and the production app |
+| `SONG_CACHE_TTL_MS` | No | Song queue cache lifetime in milliseconds; defaults to 30000 |
 | `VITE_API_URL` | No | Frontend API origin for local development; production uses the `/api` rewrite |
 
 ### Demo access
@@ -211,14 +224,31 @@ Select **Enter the demo room** on the sign-in page. The API finds or creates the
 
 ```bash
 cd backend
-npm test                     # 6 API tests against an in-memory MongoDB
+npm test                          # 11 API tests
+npm run evaluate:recommendations  # queue contract evaluation
+npm run bench:cache               # cache vs MongoDB benchmark
 
 cd ../frontend
-npm run lint                 # oxlint
-npm run build                # production build
+npm test                          # 8 classifier cases
+npm run test:e2e                  # one Playwright mood flow
 ```
 
-The API suite covers health, registration validation, duplicate handling, login, session cookies, the private mood journal, guest rejection, one-click demo login, and the public song and library endpoints. All six tests pass locally.
+The API suite covers health and cache stats, registration validation, duplicate handling, login, session cookies, logout blacklisting, the private mood journal, camera throttling, guest rejection, one-click demo login, cache hits, neutral fallback, library grouping, and the public song endpoints.
+
+The classifier suite covers the four camera outputs and the thresholds: a smile must be present on both sides, a frown must be present on both sides, a jaw and brow combination must clear its thresholds, a smile outranks the other signals, and missing blendshapes stay neutral.
+
+## Evidence
+
+| Claim | Where it is proven |
+|---|---|
+| A repeated mood read comes from the cache | `song queries use the cache` test and `/health` counters |
+| A mood without tracks falls back to neutral | Queue evaluation: 2/2 fallback cases resolved to neutral |
+| Queue output is unique and deterministic | Queue evaluation: 0 duplicates, 0 non-deterministic cases |
+| The camera classifier follows its thresholds | 8 Vitest cases, including one-sided smiles and exact-threshold inputs |
+| The demo listener can pick a mood and keep a journal entry | `frontend/e2e/mood.spec.js` |
+| The cache removes repeat query cost | Local benchmark, 500 songs, 500 rotating calls: MongoDB p50 1.929 ms vs cache p50 0.002 ms |
+
+The benchmark runs against an in-memory MongoDB on the same machine. It isolates the query cost that the cache removes; it does not model network latency between the browser and the API. Run `npm run bench:cache` to reproduce the numbers on your machine.
 
 ## Deployment
 
@@ -227,7 +257,7 @@ The API suite covers health, registration validation, duplicate handling, login,
 - Camera access requires HTTPS; production is served over TLS.
 - MongoDB Atlas provides the database through `MONGO_URI`; ImageKit stores audio files and cover art.
 - Set `STUDIO_EMAIL` in production to keep the catalog owner-only.
-- GitHub Actions runs the API tests, a syntax check, and the web install, lint and build on pushes to `main` and pull requests.
+- GitHub Actions runs the API tests, the queue evaluation, a syntax check, the web classifier tests, the lint and build, and the Playwright E2E job on pushes to `main` and pull requests.
 
 ## Limits and notes
 
@@ -236,9 +266,11 @@ The API suite covers health, registration validation, duplicate handling, login,
 - Camera check-ins are throttled to one every 30 seconds on both client and server. The local trail also collapses an identical mood within 15 seconds.
 - The journal window is seven UTC days; the recent list is the ten latest entries, not limited to the week.
 - The catalog is shared by every listener. If `STUDIO_EMAIL` is unset, any signed-in listener can upload tracks.
+- The song cache is in-process and per instance. There is no Redis or shared invalidation: a second API instance can serve a stale queue for up to 30 seconds, and an upload only clears the instance that handled it. Redis is the next step if the API scales horizontally.
 - There is no email verification or password-reset flow.
 - Rate limits use express-rate-limit's in-memory store. They reset on restart and are not shared across API instances.
 - The demo room is shared, and its journal can contain entries from earlier visitors.
+- The E2E suite seeds silent MP3 fixtures from `backend/public/demo`. They exercise the queue and player wiring; the production catalog is uploaded music.
 - The API runs on a free Render instance, so cold starts can be slow.
 
 ## License

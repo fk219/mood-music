@@ -1,4 +1,5 @@
 const express = require("express")
+const path = require('node:path')
 const cookieParser = require('cookie-parser')
 const cors = require('cors')
 const helmet = require('helmet')
@@ -8,6 +9,7 @@ const mongoose = require('mongoose')
 const authRouter = require('../routes/auth.routes')
 const songRouter = require('../routes/song.routes')
 const moodRouter = require('../routes/mood.routes')
+const songCache = require('../services/songCache')
 
 const app = express()
 
@@ -42,6 +44,8 @@ app.use((req, res, next) => {
     return next()
 })
 
+app.use('/demo', express.static(path.join(__dirname, '..', 'public', 'demo')))
+
 app.use('/api/song', songRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/mood', moodRouter)
@@ -56,7 +60,8 @@ app.get('/health', (req, res) => {
         ok: true,
         service: 'moodmusic-api',
         database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-        uptimeSeconds: Math.round(process.uptime())
+        uptimeSeconds: Math.round(process.uptime()),
+        cache: songCache.snapshot()
     })
 })
 
