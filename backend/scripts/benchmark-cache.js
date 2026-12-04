@@ -71,7 +71,7 @@ async function main() {
     `MongoDB (bypass)     ${String(database.p50).padStart(6)}   ${String(database.p95).padStart(6)}   ${String(database.mean).padStart(6)}`
   )
   console.log(
-    `In-process cache     ${String(cached.p50).padStart(6)}   ${String(cached.p95).padStart(6)}   ${String(cached.mean).padStart(6)}`
+    `Mongo TTL cache      ${String(cached.p50).padStart(6)}   ${String(cached.p95).padStart(6)}   ${String(cached.mean).padStart(6)}`
   )
   console.log('')
   console.log(`p50 speedup: ${speedup.toFixed(1)}x`)

@@ -258,9 +258,9 @@ The classifier suite covers the four camera outputs and the thresholds: a smile 
 | Queue output is unique and deterministic | Queue evaluation: 0 duplicates, 0 non-deterministic cases |
 | The camera classifier follows its thresholds | 8 Vitest cases, including one-sided smiles and exact-threshold inputs |
 | The demo listener can pick a mood and keep a journal entry | `frontend/e2e/mood.spec.js` |
-| The cache removes repeat query cost | Local benchmark, 500 songs, 500 rotating calls: MongoDB p50 1.929 ms vs cache p50 0.002 ms |
+| The cache removes repeat query cost | Local benchmark, 500 songs, 500 rotating calls: MongoDB p50 1.194 ms vs shared Mongo TTL cache p50 0.603 ms (2.0x) |
 
-The benchmark runs against an in-memory MongoDB on the same machine. It isolates the query cost that the cache removes; it does not model network latency between the browser and the API. Run `npm run bench:cache` to reproduce the numbers on your machine.
+The benchmark runs against an in-memory MongoDB on the same machine. The cache is also stored in MongoDB, so this measures the query and aggregation work it removes, not a process-memory shortcut; a Redis cache would be faster still. It does not model network latency between the browser and the API. Run `npm run bench:cache` to reproduce the numbers on your machine.
 
 ## Deployment
 
