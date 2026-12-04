@@ -27,6 +27,26 @@ const userSchema = new mongoose.Schema({
     tokenVersion: {
         type: Number,
         default: 0
+    },
+    verificationTokenHash: {
+        type: String,
+        default: null,
+        select: false
+    },
+    verificationExpiresAt: {
+        type: Date,
+        default: null,
+        select: false
+    },
+    passwordResetTokenHash: {
+        type: String,
+        default: null,
+        select: false
+    },
+    passwordResetExpiresAt: {
+        type: Date,
+        default: null,
+        select: false
     }
 }, {
     timestamps: true

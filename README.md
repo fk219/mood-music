@@ -1,4 +1,4 @@
-# MoodMusic
+﻿# MoodMusic
 
 > A listening room that reads the room, then tunes the queue.
 
@@ -8,7 +8,7 @@
 
 MoodMusic is a privacy-first mood listening room. It reads an expression on-device with MediaPipe, or takes a manual check-in, then builds a queue for one of five moods and records the check-in in a private weekly journal. It is for anyone who wants music selection to start from how they feel rather than a genre. Part of [Furqan Khan's portfolio](https://furqankhan.dev).
 
-**Live:** https://moodmusic.furqankhan.dev · **Source:** https://github.com/fk219/mood-music · **Case study:** https://furqankhan.dev
+**Live:** https://moodmusic.furqankhan.dev Â· **Source:** https://github.com/fk219/mood-music Â· **Case study:** https://furqankhan.dev
 
 ![MoodMusic listening room](docs/preview.png)
 
@@ -61,7 +61,8 @@ The camera classifier currently produces Neutral, Happy, Sad or Surprised. Angry
 
 **Cached queues**
 
-- Mood and library reads use a 30-second TTL cache. A repeated mood switch avoids MongoDB, and an upload invalidates the cached queues.
+- Mood and library reads use a 30-second TTL cache stored in MongoDB. A repeated mood switch avoids the song query, and an upload invalidates the cached queues. The cache survives a restart and is shared by multiple API instances.
+- Rate-limit counters use a MongoDB store with a TTL index, so limits are shared across instances instead of resetting with each process.
 - `/health` reports cache size, hits, misses and hit rate.
 
 **Owner Studio**
@@ -89,19 +90,19 @@ The camera classifier currently produces Neutral, Happy, Sad or Surprised. Angry
 | Face detection | `@mediapipe/tasks-vision` 0.10.35 | Browser FaceLandmarker with blendshape output; no frames uploaded |
 | API | Node.js 22, Express 5 | REST API under `/api`, plus `/` and `/health` |
 | Database | MongoDB, Mongoose 9 | Users, songs, mood entries, the logout blacklist and the song cache source |
-| Cache | In-process TTL cache | Mood queues and the library, invalidated on upload; hit rate exposed on `/health` |
+| Cache | MongoDB-backed TTL cache | Mood queues and the library, invalidated on upload; shared across instances and reported on `/health` |
 | Auth | `jsonwebtoken`, `bcryptjs` | Cookie sessions, hashed passwords, token versioning |
 | Uploads | `multer`, `node-id3`, `@imagekit/nodejs` | MP3 and tag validation, cover extraction, ImageKit storage |
 | Hardening | `helmet`, `express-rate-limit`, CORS allowlist | Headers, per-IP limits, origin checks |
 | Hosting | Vercel, Render, MongoDB Atlas | Static web app, API service and managed database |
-| Tests | Node test runner, Supertest, Vitest, Playwright | 11 API tests, 8 classifier cases, and one browser mood flow |
+| Tests | Node test runner, Supertest, Vitest, Playwright | 25 API tests, 8 classifier cases, and one browser mood flow |
 | Analytics | `@vercel/analytics` | Page analytics on the web app |
 
 ## Architecture
 
 The browser loads the React SPA from Vercel. `frontend/vercel.json` rewrites `/api/*` to the Render API and all other paths to `index.html`, including `/studio` and `/settings`. The API handles auth, song and mood routes, stores users, tracks, mood entries and revoked tokens in MongoDB, and sends audio and cover art to ImageKit.
 
-Song reads go through `song.service.js`, which normalizes the mood, checks the in-process TTL cache, falls back to the neutral set when a mood has no tracks, and caches the resolved payload. `SONG_CACHE_TTL_MS` controls the window; uploads call `invalidateSongCache()` so the next read sees the new track. The cache is deliberately per process: with one Render instance it removes the repeat-query cost without adding another service.
+Song reads go through `song.service.js`, which normalizes the mood, checks the MongoDB-backed TTL cache, falls back to the neutral set when a mood has no tracks, and caches the resolved payload. `SONG_CACHE_TTL_MS` controls the window; uploads call `invalidateSongCache()` so the next read sees the new track. The cache is shared across API instances.
 
 Camera work stays local: the browser loads the MediaPipe runtime and model, opens the camera with `getUserMedia`, and runs `detectForVideo` in a `requestAnimationFrame` loop. Only the resulting mood and its source are sent to the API. Journal reads aggregate seven UTC days and return the ten most recent entries.
 
@@ -131,10 +132,10 @@ backend/
   models/                        User, Song, MoodEntry, Blacklist
   middleware/                    auth, upload, rate limits, Studio owner gate
   services/storage.service.js    ImageKit storage
-  services/songCache.js          In-process TTL cache and counters
+  services/songCache.js          MongoDB-backed TTL cache and counters
   services/song.service.js       Cached mood queues, fallback and library
   utils/mood.js                  Shared mood normalization
-  test/api.test.js               11 API tests
+  test/api.test.js               25 API tests
   scripts/                       Cache benchmark, queue evaluation, E2E API
 frontend/
   src/app.routes.jsx             Room, Studio, Settings, auth and legal routes
@@ -191,6 +192,13 @@ On PowerShell, replace `cp` with `Copy-Item`.
 | `STUDIO_EMAIL` | No | Restricts uploads to one owner email; any signed-in listener can upload when unset |
 | `CORS_ORIGINS` | No | Comma-separated allowed browser origins; defaults to localhost and the production app |
 | `SONG_CACHE_TTL_MS` | No | Song queue cache lifetime in milliseconds; defaults to 30000 |
+| `MAIL_MODE` | No | `log` keeps mail local; `resend` sends verification and reset email |
+| `RESEND_API_KEY` | For email | Resend key used by verification and password reset |
+| `EMAIL_FROM` | No | Sender address; defaults to `no-reply@furqankhan.dev` |
+| `FRONTEND_URL` | No | Base URL used in verification and reset links |
+| `VERIFY_TOKEN_TTL_MINUTES` | No | Verification link lifetime; defaults to 60 |
+| `RESET_TOKEN_TTL_MINUTES` | No | Password reset link lifetime; defaults to 30 |
+| `REQUIRE_EMAIL_VERIFICATION` | No | `true` blocks login until the email is verified |
 | `VITE_API_URL` | No | Frontend API origin for local development; production uses the `/api` rewrite |
 
 ### Demo access
@@ -206,6 +214,10 @@ Select **Enter the demo room** on the sign-in page. The API finds or creates the
 | `POST` | `/api/auth/register` | Create an account and set the cookie |
 | `POST` | `/api/auth/login` | Sign in with username or email |
 | `POST` | `/api/auth/demo` | Open the shared demo room and set a session |
+| `GET` | `/api/auth/verify-email?token=` | Verify an email link |
+| `POST` | `/api/auth/resend-verification` | Send another verification link |
+| `POST` | `/api/auth/forgot-password` | Send a reset link without revealing whether the account exists |
+| `POST` | `/api/auth/reset-password` | Set a new password and revoke old sessions |
 | `GET` | `/api/auth/logout` | Blacklist the session token and clear the cookie |
 | `GET` | `/api/auth/get-me` | Current user, join date and mood entry count |
 | `PATCH` | `/api/auth/password` | Change password and revoke all sessions |
@@ -224,7 +236,7 @@ Select **Enter the demo room** on the sign-in page. The API finds or creates the
 
 ```bash
 cd backend
-npm test                          # 11 API tests
+npm test                          # 25 API tests
 npm run evaluate:recommendations  # queue contract evaluation
 npm run bench:cache               # cache vs MongoDB benchmark
 
@@ -266,9 +278,9 @@ The benchmark runs against an in-memory MongoDB on the same machine. It isolates
 - Camera check-ins are throttled to one every 30 seconds on both client and server. The local trail also collapses an identical mood within 15 seconds.
 - The journal window is seven UTC days; the recent list is the ten latest entries, not limited to the week.
 - The catalog is shared by every listener. If `STUDIO_EMAIL` is unset, any signed-in listener can upload tracks.
-- The song cache is in-process and per instance. There is no Redis or shared invalidation: a second API instance can serve a stale queue for up to 30 seconds, and an upload only clears the instance that handled it. Redis is the next step if the API scales horizontally.
-- There is no email verification or password-reset flow.
-- Rate limits use express-rate-limit's in-memory store. They reset on restart and are not shared across API instances.
+- The song cache is stored in MongoDB with a TTL index. A second API instance sees the same cache, and an upload invalidates the shared keys. Redis is still faster for very high read volume.
+- Verification and password-reset links are delivered by Resend when `MAIL_MODE=resend`; `MAIL_MODE=log` keeps them local. Set `REQUIRE_EMAIL_VERIFICATION=true` to block unverified logins.
+- Rate limits use a MongoDB-backed store with a TTL index. Counters survive a restart and are shared across API instances; if Mongo is unavailable the store falls back to process-local counters.
 - The demo room is shared, and its journal can contain entries from earlier visitors.
 - The E2E suite seeds silent MP3 fixtures from `backend/public/demo`. They exercise the queue and player wiring; the production catalog is uploaded music.
 - The API runs on a free Render instance, so cold starts can be slow.

@@ -621,3 +621,119 @@
     margin-top: 18px;
   }
 }
+
+.recovery-page {
+  background:
+    radial-gradient(60% 55% at 78% -8%, rgba(167, 155, 181, 0.18), transparent 62%),
+    radial-gradient(50% 50% at 2% 105%, rgba(127, 209, 174, 0.09), transparent 65%),
+    $aubergine;
+}
+
+.recovery-card {
+  width: min(440px, 100%);
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid $border-strong;
+  border-radius: $radius-xl;
+  background: linear-gradient(160deg, $plum-light, $plum);
+  box-shadow: 0 40px 100px -40px rgba(0, 0, 0, 0.92);
+  color: $bone;
+}
+
+.recovery-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  color: $bone;
+  font-family: $font-display;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.recovery-brand .login-brand__ring {
+  width: 18px;
+  height: 18px;
+}
+
+.recovery-card h1 {
+  margin: 8px 0 18px;
+  color: $bone;
+  font-family: $font-display;
+  font-size: clamp(2rem, 7vw, 2.8rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.recovery-note {
+  margin: 0 0 20px;
+  color: $text-muted;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.recovery-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recovery-label {
+  margin-top: 8px;
+  color: $lilac;
+  font-family: $font-mono;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.recovery-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid $border-strong;
+  border-radius: $radius-sm;
+  background: rgba(19, 14, 26, 0.55);
+  color: $bone;
+  font: inherit;
+}
+
+.recovery-input:focus {
+  border-color: $apricot;
+  outline: none;
+}
+
+.recovery-button {
+  width: 100%;
+  margin-top: 16px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.recovery-link {
+  margin-top: 14px;
+  color: $lilac;
+  font-size: 12px;
+  text-align: center;
+}
+
+.recovery-error {
+  margin: 4px 0 0;
+  color: $danger-text;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-forgot {
+  align-self: flex-end;
+  margin-top: 2px;
+  color: $lilac;
+  font-family: $font-mono;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.login-forgot:hover {
+  color: $apricot;
+}

@@ -1,4 +1,4 @@
-process.env.MONGOMS_STARTUP_TIMEOUT = '180000'
+﻿process.env.MONGOMS_STARTUP_TIMEOUT = '180000'
 
 const { MongoMemoryServer } = require('mongodb-memory-server')
 const mongoose = require('mongoose')
@@ -47,7 +47,7 @@ async function main() {
   }
   await songModel.insertMany(songs)
 
-  songCache.clear()
+  await songCache.clear()
   songCache.resetStats()
 
   for (const mood of MOODS) {
@@ -75,7 +75,7 @@ async function main() {
   )
   console.log('')
   console.log(`p50 speedup: ${speedup.toFixed(1)}x`)
-  console.log(`Cache stats: ${JSON.stringify(songCache.snapshot())}`)
+  console.log(`Cache stats: ${JSON.stringify(await songCache.snapshot())}`)
 
   await mongoose.disconnect()
   await mongod.stop()

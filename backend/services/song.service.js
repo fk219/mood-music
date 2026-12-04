@@ -1,4 +1,4 @@
-const songModel = require('../models/song.model')
+﻿const songModel = require('../models/song.model')
 const songCache = require('./songCache')
 const { MOODS, normalizeMood } = require('../utils/mood')
 
@@ -12,7 +12,7 @@ async function getSongsForMood(requestedMood, { bypassCache = false } = {}) {
   const key = moodCacheKey(mood)
 
   if (!bypassCache) {
-    const cached = songCache.get(key)
+    const cached = await songCache.get(key)
     if (cached) return { ...cached, cacheHit: true }
   }
 
@@ -29,13 +29,13 @@ async function getSongsForMood(requestedMood, { bypassCache = false } = {}) {
   }
 
   const payload = { requestedMood: mood, resolvedMood, fallback, songs }
-  if (!bypassCache) songCache.set(key, payload, CACHE_TTL_MS)
+  if (!bypassCache) await songCache.set(key, payload, CACHE_TTL_MS)
   return { ...payload, cacheHit: false }
 }
 
 async function getLibrary({ bypassCache = false } = {}) {
   if (!bypassCache) {
-    const cached = songCache.get(LIBRARY_CACHE_KEY)
+    const cached = await songCache.get(LIBRARY_CACHE_KEY)
     if (cached) return { ...cached, cacheHit: true }
   }
 
@@ -51,7 +51,7 @@ async function getLibrary({ bypassCache = false } = {}) {
   })
 
   const payload = { total: songs.length, library }
-  if (!bypassCache) songCache.set(LIBRARY_CACHE_KEY, payload, CACHE_TTL_MS)
+  if (!bypassCache) await songCache.set(LIBRARY_CACHE_KEY, payload, CACHE_TTL_MS)
   return { ...payload, cacheHit: false }
 }
 

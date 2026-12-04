@@ -55,13 +55,13 @@ app.get('/', (req, res) => {
     res.send("API's are up and Running")
 })
 
-app.get('/health', (req, res) => {
+app.get('/health', async (req, res) => {
     res.status(200).json({
         ok: true,
         service: 'moodmusic-api',
         database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
         uptimeSeconds: Math.round(process.uptime()),
-        cache: songCache.snapshot()
+        cache: await songCache.snapshot()
     })
 })
 

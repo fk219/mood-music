@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import Home from './features/home/pages/Home'
 import Login from './features/auth/pages/Login'
 import Register from './features/auth/pages/Register'
+import { ForgotPassword, ResetPassword, VerifyEmail } from './features/auth/pages/AccountRecovery'
 import Privacy from './features/legal/pages/Privacy'
 import Terms from './features/legal/pages/Terms'
 import Settings from './features/settings/pages/Settings'
@@ -34,6 +35,9 @@ const routes = createBrowserRouter([
   { path: '/settings', element: <Protected><Settings /></Protected> },
   { path: '/login', element: <Login /> },
   { path: '/register', element: <Register /> },
+  { path: '/forgot-password', element: <ForgotPassword /> },
+  { path: '/reset-password', element: <ResetPassword /> },
+  { path: '/verify-email', element: <VerifyEmail /> },
   { path: '/privacy', element: <Privacy /> },
   { path: '/terms', element: <Terms /> }
 ])

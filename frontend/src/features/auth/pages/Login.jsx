@@ -201,6 +201,10 @@ const Login = () => {
               disabled={loading}
             />
 
+            <Link to="/forgot-password" className="login-forgot">
+              Forgot your password?
+            </Link>
+
             <button
               type="submit"
               className="button auth-submit auth-submit--quiet"

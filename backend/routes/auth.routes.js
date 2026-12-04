@@ -7,7 +7,11 @@ const {
     getMeController,
     changePasswordController,
     exportAccountController,
-    deleteAccountController
+    deleteAccountController,
+    verifyEmailController,
+    resendVerificationController,
+    forgotPasswordController,
+    resetPasswordController
 } = require('../controllers/auth.controller')
 const identifyUser = require('../middleware/auth.middleware')
 const { authLimiter, demoLimiter, accountLimiter } = require('../middleware/rateLimit.middleware')
@@ -19,6 +23,10 @@ const authRouter = express.Router()
 authRouter.post('/register', authLimiter, registerController)
 authRouter.post('/login', authLimiter, loginController)
 authRouter.post('/demo', demoLimiter, demoLoginController)
+authRouter.get('/verify-email', authLimiter, verifyEmailController)
+authRouter.post('/resend-verification', authLimiter, resendVerificationController)
+authRouter.post('/forgot-password', authLimiter, forgotPasswordController)
+authRouter.post('/reset-password', authLimiter, resetPasswordController)
 authRouter.get('/logout', identifyUser, logoutController)
 authRouter.get('/get-me', identifyUser, getMeController)
 

@@ -1,6 +1,7 @@
 const userModel = require('../models/user.model')
 const blacklistModel = require('../models/blacklist.model')
 const moodEntryModel = require('../models/moodEntry.model')
+const mailService = require('../services/mail.service')
 
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
@@ -10,6 +11,11 @@ const DEMO_EMAIL = 'demo@moodmusic.local'
 const DEMO_DISPLAY_NAME = 'MoodMusic Demo'
 const PASSWORD_MIN_LENGTH = 8
 const PASSWORD_MAX_LENGTH = 72
+const frontendUrl = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '')
+const tokenHash = (token) => crypto.createHash('sha256').update(String(token)).digest('hex')
+const newToken = () => crypto.randomBytes(32).toString('base64url')
+const verificationTtlMs = () => Number(process.env.VERIFY_TOKEN_TTL_MINUTES || 60) * 60 * 1000
+const resetTtlMs = () => Number(process.env.RESET_TOKEN_TTL_MINUTES || 30) * 60 * 1000
 const sessionCookieOptions = () => ({
     httpOnly: true,
     sameSite: 'lax',
@@ -29,6 +35,7 @@ const toPublicUser = (user) => ({
     username: user.username,
     displayName: user.displayName || user.username,
     email: user.email,
+    verified: Boolean(user.verified),
     joinedAt: getJoinedAt(user)
 })
 
@@ -48,6 +55,40 @@ const issueSession = (res, user) => {
 const isNonEmptyString = (value) => (
     typeof value === 'string' && value.trim().length > 0
 )
+
+const sendVerificationEmail = async (user) => {
+    const token = newToken()
+    user.verificationTokenHash = tokenHash(token)
+    user.verificationExpiresAt = new Date(Date.now() + verificationTtlMs())
+    await user.save()
+
+    const link = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}`
+    await mailService.sendEmail({
+        to: user.email,
+        subject: 'Verify your MoodMusic email',
+        text: `Welcome to MoodMusic. Verify your email within ${process.env.VERIFY_TOKEN_TTL_MINUTES || 60} minutes: ${link}`,
+        html: `<p>Welcome to MoodMusic.</p><p><a href="${link}">Verify your email</a></p>`
+    }).catch((error) => {
+        console.error('Verification email failed:', error.message)
+    })
+}
+
+const sendPasswordResetEmail = async (user) => {
+    const token = newToken()
+    user.passwordResetTokenHash = tokenHash(token)
+    user.passwordResetExpiresAt = new Date(Date.now() + resetTtlMs())
+    await user.save()
+
+    const link = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`
+    await mailService.sendEmail({
+        to: user.email,
+        subject: 'Reset your MoodMusic password',
+        text: `Reset your MoodMusic password within ${process.env.RESET_TOKEN_TTL_MINUTES || 30} minutes: ${link}`,
+        html: `<p>Reset your MoodMusic password.</p><p><a href="${link}">Choose a new password</a></p>`
+    }).catch((error) => {
+        console.error('Password reset email failed:', error.message)
+    })
+}
 
 const registerController = async (req, res) => {
     const {username, email, password} = req.body ?? {}
@@ -88,6 +129,8 @@ const registerController = async (req, res) => {
         email: cleanEmail,
         password: hashedPassword
     })
+
+    await sendVerificationEmail(user)
 
     const token = jwt.sign({
         id: user._id,
@@ -132,6 +175,13 @@ const loginController = async (req, res) => {
     if(!isPasswordValid){
         return res.status(401).json({
             message: "Invalid Credentials"
+        })
+    }
+
+    if (process.env.REQUIRE_EMAIL_VERIFICATION === 'true' && !user.verified) {
+        return res.status(403).json({
+            code: 'EMAIL_NOT_VERIFIED',
+            message: 'Verify your email before signing in.'
         })
     }
 
@@ -372,6 +422,85 @@ const deleteAccountController = async (req, res) => {
     })
 }
 
+const verifyEmailController = async (req, res) => {
+    const token = typeof req.query.token === 'string'
+        ? req.query.token
+        : (typeof req.body?.token === 'string' ? req.body.token : '')
+
+    if (!token) {
+        return res.status(400).json({ message: 'A verification token is required.' })
+    }
+
+    const user = await userModel
+        .findOne({
+            verificationTokenHash: tokenHash(token),
+            verificationExpiresAt: { $gt: new Date() }
+        })
+        .select('+verificationTokenHash +verificationExpiresAt')
+
+    if (!user) {
+        return res.status(400).json({ message: 'This verification link is invalid or expired.' })
+    }
+
+    user.verified = true
+    user.verificationTokenHash = null
+    user.verificationExpiresAt = null
+    await user.save()
+
+    return res.status(200).json({ message: 'Email verified. You can sign in.', verified: true })
+}
+
+const resendVerificationController = async (req, res) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : ''
+    if (!email) return res.status(400).json({ message: 'Email is required.' })
+
+    const user = await userModel.findOne({ email })
+    if (user && !user.verified) await sendVerificationEmail(user)
+
+    return res.status(200).json({ message: 'If that account exists, a verification email is on its way.' })
+}
+
+const forgotPasswordController = async (req, res) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : ''
+    if (!email) return res.status(400).json({ message: 'Email is required.' })
+
+    const user = await userModel.findOne({ email })
+    if (user) await sendPasswordResetEmail(user)
+
+    return res.status(200).json({ message: 'If that account exists, a reset email is on its way.' })
+}
+
+const resetPasswordController = async (req, res) => {
+    const token = typeof req.body?.token === 'string' ? req.body.token : ''
+    const password = typeof req.body?.password === 'string' ? req.body.password : ''
+
+    if (!token) return res.status(400).json({ message: 'A reset token is required.' })
+    if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+        return res.status(400).json({
+            message: `Password must be between ${PASSWORD_MIN_LENGTH} and ${PASSWORD_MAX_LENGTH} characters.`
+        })
+    }
+
+    const user = await userModel
+        .findOne({
+            passwordResetTokenHash: tokenHash(token),
+            passwordResetExpiresAt: { $gt: new Date() }
+        })
+        .select('+password +passwordResetTokenHash +passwordResetExpiresAt')
+
+    if (!user) {
+        return res.status(400).json({ message: 'This reset link is invalid or expired.' })
+    }
+
+    user.password = await bcrypt.hash(password, 10)
+    user.passwordResetTokenHash = null
+    user.passwordResetExpiresAt = null
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1
+    await user.save()
+
+    return res.status(200).json({ message: 'Password reset. Sign in with the new password.' })
+}
+
 module.exports = {
     registerController,
     loginController,
@@ -380,5 +509,9 @@ module.exports = {
     getMeController,
     changePasswordController,
     exportAccountController,
-    deleteAccountController
+    deleteAccountController,
+    verifyEmailController,
+    resendVerificationController,
+    forgotPasswordController,
+    resetPasswordController
 }

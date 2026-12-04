@@ -1,4 +1,4 @@
-process.env.MONGOMS_STARTUP_TIMEOUT = '180000'
+﻿process.env.MONGOMS_STARTUP_TIMEOUT = '180000'
 
 const assert = require('node:assert/strict')
 const { MongoMemoryServer } = require('mongodb-memory-server')
@@ -40,7 +40,7 @@ async function main() {
   const mongod = await MongoMemoryServer.create()
   await mongoose.connect(mongod.getUri('moodmusic_eval'))
   await songModel.insertMany(songs)
-  songCache.clear()
+  await songCache.clear()
 
   const results = []
   for (const testCase of cases) {

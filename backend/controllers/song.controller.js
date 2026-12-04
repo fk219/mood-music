@@ -114,7 +114,7 @@ const songUpload = async (req, res) => {
             posterImage: posterFile.url,
             mood
         })
-        songService.invalidateSongCache()
+        await songService.invalidateSongCache()
 
         return res.status(201).json({
             message: 'Song created successfully',
