@@ -1,0 +1,12 @@
+flowchart LR
+  B[React 19 room<br/>Vercel] -->|/api| API[Express 5 API]
+  B -->|camera on-device| MP[MediaPipe FaceLandmarker<br/>WASM + GPU delegate]
+  MP -->|blendshapes| CL[classifyExpression]
+  CL -->|same path| SEL[selectMood]
+  SEL -->|/api/song?mood| API
+  API --> CACHE[(Mongo shared cache<br/>mood + library reads)]
+  API --> DB[(MongoDB<br/>journal + users)]
+  API --> ST[Owner Studio<br/>MP3 uploads]
+  ST --> IK[ImageKit]
+  API --> RL[Mongo rate-limit counters<br/>shared across instances]
+  API --> H[/health + health/ready/]

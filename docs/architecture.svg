@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1804.814 472.1" width="1804.814" height="472.1" style="--bg:#ffffff;--fg:#1f2328;--line:#d1d9e0;--accent:#0969da;--muted:#59636e;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="B" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="/api" points="160.49599999999998,249.53333333333336 1244.9030000000002,249.53333333333336 1244.9030000000002,230.125 1319.779,230.125 1319.779,252.35000000000002 1331.779,252.35000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="MP" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="camera on-device" points="160.49599999999998,267.4666666666667 196.49599999999998,267.4666666666667 196.49599999999998,286.875 350.494,286.875" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MP" data-to="CL" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="blendshapes" points="562.874,286.875 730.3000000000001,286.875" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CL" data-to="SEL" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="same path" points="887.8460000000001,286.875 1040.422,286.875" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="SEL" data-to="API" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="/api/song?mood" points="1151.285,286.875 1319.779,286.875 1319.779,264.65 1331.779,264.65" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="CACHE" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1458.203,258.5 1476.203,258.5 1476.203,73.9 1494.203,73.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="DB" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1458.203,258.5 1476.203,258.5 1476.203,169.70000000000002 1494.203,169.70000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="ST" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1458.203,258.5 1476.203,258.5 1476.203,258.5 1494.203,258.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ST" data-to="IK" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1613.958,258.5 1673.958,258.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="RL" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1458.203,258.5 1476.203,258.5 1476.203,340.3 1494.203,340.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="API" data-to="H" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1458.203,258.5 1476.203,258.5 1476.203,413.65000000000003 1494.203,413.65000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="B" data-to="API" data-label="/api">
+  <rect x="1252.903" y="214.125" width="34.876" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1270.3410000000001" y="229.275" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">/api</text>
+</g>
+<g class="edge-label" data-from="B" data-to="MP" data-label="camera on-device">
+  <rect x="204.49599999999998" y="270.875" width="101.99800000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="255.495" y="286.025" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">camera on-device</text>
+</g>
+<g class="edge-label" data-from="MP" data-to="CL" data-label="blendshapes">
+  <rect x="606.874" y="270.875" width="79.42600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="646.587" y="286.025" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">blendshapes</text>
+</g>
+<g class="edge-label" data-from="CL" data-to="SEL" data-label="same path">
+  <rect x="931.8460000000001" y="270.875" width="64.57600000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="964.1340000000001" y="286.025" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">same path</text>
+</g>
+<g class="edge-label" data-from="SEL" data-to="API" data-label="/api/song?mood">
+  <rect x="1195.285" y="270.875" width="92.49400000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1241.5320000000002" y="286.025" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">/api/song?mood</text>
+</g>
+<g class="node" data-id="B" data-label="React 19 room
+Vercel" data-shape="rectangle">
+  <rect x="40" y="231.60000000000002" width="120.49599999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="100.24799999999999" y="258.5" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="100.24799999999999" dy="-3.9000000000000012">React 19 room</tspan><tspan x="100.24799999999999" dy="16.900000000000002">Vercel</tspan></text>
+</g>
+<g class="node" data-id="API" data-label="Express 5 API" data-shape="rectangle">
+  <rect x="1331.779" y="240.05" width="126.424" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1394.991" y="258.5" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Express 5 API</text>
+</g>
+<g class="node" data-id="MP" data-label="MediaPipe FaceLandmarker
+WASM + GPU delegate" data-shape="rectangle">
+  <rect x="350.494" y="259.975" width="212.37999999999997" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="456.684" y="286.875" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="456.684" dy="-3.9000000000000012">MediaPipe FaceLandmarker</tspan><tspan x="456.684" dy="16.900000000000002">WASM + GPU delegate</tspan></text>
+</g>
+<g class="node" data-id="CL" data-label="classifyExpression" data-shape="rectangle">
+  <rect x="730.3000000000001" y="268.425" width="157.54600000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="809.0730000000001" y="286.875" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">classifyExpression</text>
+</g>
+<g class="node" data-id="SEL" data-label="selectMood" data-shape="rectangle">
+  <rect x="1040.422" y="268.425" width="110.863" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1095.8535" y="286.875" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">selectMood</text>
+</g>
+<g class="node" data-id="CACHE" data-label="Mongo shared cache
+mood + library reads" data-shape="cylinder">
+  <rect x="1494.203" y="47" width="167.179" height="53.80000000000001" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1494.203" y1="47" x2="1494.203" y2="100.80000000000001" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1661.382" y1="47" x2="1661.382" y2="100.80000000000001" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1577.7925" cy="100.80000000000001" rx="83.5895" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1577.7925" cy="47" rx="83.5895" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1577.7925" y="73.9" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1577.7925" dy="-3.9000000000000012">Mongo shared cache</tspan><tspan x="1577.7925" dy="16.900000000000002">mood + library reads</tspan></text>
+</g>
+<g class="node" data-id="DB" data-label="MongoDB
+journal + users" data-shape="cylinder">
+  <rect x="1494.203" y="142.8" width="130.87" height="53.80000000000001" fill="var(--_node-fill)" stroke="none" />
+  <line x1="1494.203" y1="142.8" x2="1494.203" y2="196.60000000000002" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="1625.0729999999999" y1="142.8" x2="1625.0729999999999" y2="196.60000000000002" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1559.638" cy="196.60000000000002" rx="65.435" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="1559.638" cy="142.8" rx="65.435" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1559.638" y="169.70000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1559.638" dy="-3.9000000000000012">MongoDB</tspan><tspan x="1559.638" dy="16.900000000000002">journal + users</tspan></text>
+</g>
+<g class="node" data-id="ST" data-label="Owner Studio
+MP3 uploads" data-shape="rectangle">
+  <rect x="1494.203" y="231.60000000000002" width="119.75500000000001" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1554.0805" y="258.5" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1554.0805" dy="-3.9000000000000012">Owner Studio</tspan><tspan x="1554.0805" dy="16.900000000000002">MP3 uploads</tspan></text>
+</g>
+<g class="node" data-id="IK" data-label="ImageKit" data-shape="rectangle">
+  <rect x="1673.958" y="240.05" width="90.856" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1719.386" y="258.5" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">ImageKit</text>
+</g>
+<g class="node" data-id="RL" data-label="Mongo rate-limit counters
+shared across instances" data-shape="rectangle">
+  <rect x="1494.203" y="313.40000000000003" width="190.14999999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1589.278" y="340.3" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="1589.278" dy="-3.9000000000000012">Mongo rate-limit counters</tspan><tspan x="1589.278" dy="16.900000000000002">shared across instances</tspan></text>
+</g>
+<g class="node" data-id="H" data-label="/health + health/ready/" data-shape="rectangle">
+  <rect x="1494.203" y="395.20000000000005" width="171.62499999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1580.0155" y="413.65000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">/health + health/ready/</text>
+</g>
+</svg>

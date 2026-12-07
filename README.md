@@ -8,6 +8,14 @@
 
 MoodMusic is a privacy-first mood listening room. It reads an expression on-device with MediaPipe, or takes a manual check-in, then builds a queue for one of five moods and records the check-in in a private weekly journal. It is for anyone who wants music selection to start from how they feel rather than a genre. Part of [Furqan Khan's portfolio](https://furqankhan.dev).
 
+## Review this project
+
+- [Case study](docs/case-study.md): the on-device reading, shared caches, and privacy trade-offs.
+- [Architecture](docs/architecture.svg): browser inference, mood path, Mongo caches, Studio, and journal.
+- [90-second walkthrough](docs/walkthrough.md): the exact room path and what to say.
+- [Security and performance pass](docs/security-performance.md): privacy boundaries, revocation, shared rate limits, and bundle sizes.
+- [CI](https://github.com/fk219/mood-music/actions/workflows/ci.yml): 25 API tests plus Playwright flows.
+
 **Live:** https://moodmusic.furqankhan.dev Â· **Source:** https://github.com/fk219/mood-music Â· **Case study:** https://furqankhan.dev
 
 ![MoodMusic listening room](docs/preview.png)
