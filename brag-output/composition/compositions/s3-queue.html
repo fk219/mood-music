@@ -1,0 +1,131 @@
+<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #1b1424;
+      font-family: "Inter", sans-serif;
+      color: #f5efe6;
+      overflow: hidden;
+    }
+    .s3-kicker {
+      position: absolute;
+      top: 72px;
+      left: 120px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(245, 239, 230, 0.55);
+    }
+    .s3-panel {
+      position: absolute;
+      left: 200px;
+      top: 220px;
+      width: 1000px;
+      background: #130e1a;
+      border: 1px solid rgba(245, 239, 230, 0.16);
+      border-radius: 14px;
+      padding: 38px 46px;
+    }
+    .s3-theme {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 21px;
+      color: #a79bb5;
+    }
+    .s3-theme-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #f2a65a;
+    }
+    .s3-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-top: 1px solid rgba(245, 239, 230, 0.1);
+      padding: 24px 0;
+      opacity: 0;
+    }
+    .s3-num {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 22px;
+      color: #f2a65a;
+      width: 44px;
+      flex-shrink: 0;
+    }
+    .s3-title {
+      font-size: 27px;
+      color: #f5efe6;
+    }
+    .s3-dur {
+      margin-left: auto;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 21px;
+      color: #a79bb5;
+    }
+    .s3-side {
+      position: absolute;
+      left: 1330px;
+      top: 280px;
+      width: 470px;
+      font-size: 26px;
+      color: #a79bb5;
+      line-height: 1.6;
+    }
+    .s3-side strong { color: #f5efe6; }
+    .s3-side em { font-style: normal; font-weight: 700; color: #f2a65a; }
+  </style>
+
+  <div id="root" data-composition-id="s3" data-width="1920" data-height="1080">
+    <div id="s3-kicker-clip" class="clip" data-start="0.05" data-duration="4.15" data-track-index="1">
+      <p id="s3-kicker" class="s3-kicker">The queue follows · Calm</p>
+    </div>
+
+    <div id="s3-panel-clip" class="clip" data-start="0.15" data-duration="4.05" data-track-index="2">
+      <div id="s3-panel" class="s3-panel">
+        <div class="s3-theme"><span class="s3-theme-dot" data-layout-ignore></span><span>room theme · apricot</span><span style="margin-left: auto">autoplay on</span></div>
+        <div id="s3-r1" class="s3-row">
+          <span class="s3-num">01</span>
+          <span class="s3-title">Slow Tide — ambient mix</span>
+          <span class="s3-dur">4:12</span>
+        </div>
+        <div id="s3-r2" class="s3-row">
+          <span class="s3-num">02</span>
+          <span class="s3-title">Evening Descent</span>
+          <span class="s3-dur">3:48</span>
+        </div>
+        <div id="s3-r3" class="s3-row">
+          <span class="s3-num">03</span>
+          <span class="s3-title">Low Light Piano</span>
+          <span class="s3-dur">5:05</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="s3-side-clip" class="clip" data-start="2.0" data-duration="2.2" data-track-index="3">
+      <p id="s3-side" class="s3-side"><strong>A mood pick orders the queue.</strong> Empty mood? <em>falls back to the neutral set</em> — the room is never blank.</p>
+    </div>
+
+    <!-- SFX -->
+    <audio id="s3-t1" data-start="1.0" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s3-t2" data-start="1.5" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s3-t3" data-start="2.0" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s3-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s3-panel", { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 0.15);
+    tl.fromTo("#s3-r1", { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 1.0);
+    tl.fromTo("#s3-r2", { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 1.5);
+    tl.fromTo("#s3-r3", { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 2.0);
+    tl.fromTo("#s3-side", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 2.0);
+    tl.to(["#s3-kicker-clip", "#s3-panel-clip", "#s3-side-clip"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 3.85);
+    window.__timelines["s3"] = tl;
+  </script>
+</template>

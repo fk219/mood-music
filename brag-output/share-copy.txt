@@ -1,0 +1,1 @@
+﻿MoodMusic: a listening room that starts with a reading. An on-device face model maps your expression to one of five moods, the queue follows, and no video frame ever leaves the device. Camera reads journal at most once every 30 seconds; a manual check-in covers the camera-shy; seven days of moods, stacked.

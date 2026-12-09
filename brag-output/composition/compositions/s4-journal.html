@@ -1,0 +1,130 @@
+<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #1b1424;
+      font-family: "Inter", sans-serif;
+      color: #f5efe6;
+      overflow: hidden;
+    }
+    .s4-kicker {
+      position: absolute;
+      top: 72px;
+      left: 120px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(245, 239, 230, 0.55);
+    }
+    .s4-chart {
+      position: absolute;
+      left: 220px;
+      top: 280px;
+      width: 1300px;
+      height: 460px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .s4-day {
+      width: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0;
+      opacity: 0;
+      height: 100%;
+    }
+    .s4-seg {
+      width: 100%;
+    }
+    .s4-seg--calm { background: #7fd1ae; }
+    .s4-seg--focus { background: #f2a65a; }
+    .s4-seg--lilac { background: #a79bb5; }
+    .s4-label {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 20px;
+      color: #a79bb5;
+      margin-top: 14px;
+    }
+    .s4-chip {
+      position: absolute;
+      left: 220px;
+      top: 805px;
+      background: #130e1a;
+      border: 1px solid rgba(245, 239, 230, 0.16);
+      border-radius: 10px;
+      padding: 20px 32px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 23px;
+      color: #f5efe6;
+      opacity: 0;
+    }
+    .s4-chip em {
+      font-style: normal;
+      color: #7fd1ae;
+      font-weight: 700;
+    }
+    .s4-side {
+      position: absolute;
+      left: 1330px;
+      top: 300px;
+      width: 470px;
+      font-size: 25px;
+      color: #a79bb5;
+      line-height: 1.6;
+      opacity: 0;
+    }
+    .s4-side strong { color: #f5efe6; }
+  </style>
+
+  <div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+    <div id="s4-kicker-clip" class="clip" data-start="0.05" data-duration="4.35" data-track-index="1">
+      <p id="s4-kicker" class="s4-kicker">Seven days · Private journal</p>
+    </div>
+
+    <div id="s4-chart-clip" class="clip" data-start="0.2" data-duration="4.2" data-track-index="2">
+      <div id="s4-chart" class="s4-chart">
+        <div id="s4-d1" class="s4-day"><div class="s4-seg s4-seg--calm" style="height: 160px" data-layout-ignore></div><p class="s4-label">MON</p></div>
+        <div id="s4-d2" class="s4-day"><div class="s4-seg s4-seg--focus" style="height: 120px" data-layout-ignore></div><div class="s4-seg s4-seg--calm" style="height: 90px" data-layout-ignore></div><p class="s4-label">TUE</p></div>
+        <div id="s4-d3" class="s4-day"><div class="s4-seg s4-seg--calm" style="height: 200px" data-layout-ignore></div><p class="s4-label">WED</p></div>
+        <div id="s4-d4" class="s4-day"><div class="s4-seg s4-seg--lilac" style="height: 100px" data-layout-ignore></div><div class="s4-seg s4-seg--calm" style="height: 130px" data-layout-ignore></div><p class="s4-label">THU</p></div>
+        <div id="s4-d5" class="s4-day"><div class="s4-seg s4-seg--focus" style="height: 170px" data-layout-ignore></div><p class="s4-label">FRI</p></div>
+        <div id="s4-d6" class="s4-day"><div class="s4-seg s4-seg--calm" style="height: 140px" data-layout-ignore></div><div class="s4-seg s4-seg--focus" style="height: 90px" data-layout-ignore></div><p class="s4-label">SAT</p></div>
+        <div id="s4-d7" class="s4-day"><div class="s4-seg s4-seg--calm" style="height: 220px" data-layout-ignore></div><p class="s4-label">SUN</p></div>
+      </div>
+    </div>
+
+    <div id="s4-chip-clip" class="clip" data-start="2.4" data-duration="2" data-track-index="3">
+      <div id="s4-chip" class="s4-chip">manual check-in — <em>for the camera-shy</em></div>
+    </div>
+
+    <div id="s4-side-clip" class="clip" data-start="1.2" data-duration="3.2" data-track-index="4">
+      <p id="s4-side" class="s4-side"><strong>Stacked bars, per-day totals, dominant mood</strong> — every check-in records its source: camera or manual.</p>
+    </div>
+
+    <!-- SFX -->
+    <audio id="s4-t1" data-start="0.5" data-duration="0.06" data-track-index="8" data-volume="0.4" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s4-t2" data-start="1.2" data-duration="0.06" data-track-index="8" data-volume="0.4" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s4-t3" data-start="2.45" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s4-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s4-side", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.2);
+
+    const days = ["#s4-d1", "#s4-d2", "#s4-d3", "#s4-d4", "#s4-d5", "#s4-d6", "#s4-d7"];
+    days.forEach((sel, i) => {
+      tl.fromTo(sel, { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.4, ease: "power3.out", transformOrigin: "bottom" }, 0.35 + i * 0.28);
+    });
+
+    tl.fromTo("#s4-chip", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.45);
+    tl.to(["#s4-kicker-clip", "#s4-chart-clip", "#s4-chip-clip", "#s4-side-clip"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 4.05);
+    window.__timelines["s4"] = tl;
+  </script>
+</template>

@@ -1,0 +1,182 @@
+﻿<template>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #1b1424;
+      font-family: "Inter", sans-serif;
+      color: #f5efe6;
+      overflow: hidden;
+    }
+    .s2-kicker {
+      position: absolute;
+      top: 72px;
+      left: 120px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 28px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(245, 239, 230, 0.55);
+    }
+    .s2-crop {
+      position: absolute;
+      left: 200px;
+      top: 240px;
+      width: 560px;
+      height: 480px;
+      background: #130e1a;
+      border: 1px solid rgba(245, 239, 230, 0.16);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s2-face {
+      width: 220px;
+      height: 300px;
+      border-radius: 50% 50% 46% 46%;
+      background: #2a1f36;
+    }
+    .s2-bars {
+      position: absolute;
+      left: 200px;
+      top: 750px;
+      width: 560px;
+    }
+    .s2-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 12px;
+      opacity: 0;
+    }
+    .s2-bar-name {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 19px;
+      color: #a79bb5;
+      width: 190px;
+      flex-shrink: 0;
+    }
+    .s2-bar-track {
+      height: 10px;
+      border-radius: 5px;
+      background: #2a1f36;
+      flex: 1;
+      overflow: hidden;
+    }
+    .s2-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #7fd1ae;
+      border-radius: 5px;
+    }
+    .s2-mood {
+      position: absolute;
+      left: 900px;
+      top: 330px;
+      width: 560px;
+    }
+    .s2-chip {
+      display: inline-block;
+      background: #7fd1ae;
+      color: #130e1a;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      border-radius: 16px;
+      padding: 24px 48px;
+      opacity: 0;
+    }
+    .s2-sub {
+      font-size: 25px;
+      color: #a79bb5;
+      margin-top: 30px;
+      line-height: 1.6;
+      opacity: 0;
+    }
+    .s2-sub strong { color: #f5efe6; }
+    .s2-throttle {
+      position: absolute;
+      left: 900px;
+      top: 660px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 24px;
+      color: #f2a65a;
+      font-weight: 700;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="s2" data-width="1920" data-height="1080">
+    <div id="s2-kicker-clip" class="clip" data-start="0.05" data-duration="4.35" data-track-index="1">
+      <p id="s2-kicker" class="s2-kicker">On-device read · No frame uploaded</p>
+    </div>
+
+    <div id="s2-crop-clip" class="clip" data-start="0.15" data-duration="4.25" data-track-index="2">
+      <div id="s2-crop" class="s2-crop" data-layout-ignore>
+        <div class="s2-face" data-layout-ignore></div>
+      </div>
+    </div>
+
+    <div id="s2-bars-clip" class="clip" data-start="0.4" data-duration="4" data-track-index="3">
+      <div id="s2-bars" class="s2-bars">
+        <div id="s2-b1" class="s2-bar-row">
+          <span class="s2-bar-name">browLower</span>
+          <div class="s2-bar-track"><div id="s2-f1" class="s2-bar-fill"></div></div>
+        </div>
+        <div id="s2-b2" class="s2-bar-row">
+          <span class="s2-bar-name">cheekSquint</span>
+          <div class="s2-bar-track"><div id="s2-f2" class="s2-bar-fill"></div></div>
+        </div>
+        <div id="s2-b3" class="s2-bar-row">
+          <span class="s2-bar-name">jawOpen</span>
+          <div class="s2-bar-track"><div id="s2-f3" class="s2-bar-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="s2-mood-clip" class="clip" data-start="1.6" data-duration="2.8" data-track-index="4">
+      <div id="s2-mood" class="s2-mood">
+        <span id="s2-chip" class="s2-chip">CALM</span>
+      </div>
+    </div>
+
+    <div id="s2-sub-clip" class="clip" data-start="2.4" data-duration="2" data-track-index="5">
+      <p id="s2-sub" class="s2-sub"><strong>Blendshapes → mood.</strong> The same selectMood path serves camera and manual input.</p>
+    </div>
+
+    <div id="s2-throttle-clip" class="clip" data-start="3.2" data-duration="1.2" data-track-index="5">
+      <p id="s2-throttle" class="s2-throttle">1 journal write / 30s</p>
+    </div>
+
+    <!-- SFX -->
+    <audio id="s2-t1" data-start="0.6" data-duration="0.06" data-track-index="8" data-volume="0.45" src="assets/sfx/tick-soft.ogg"></audio>
+    <audio id="s2-flip" data-start="1.65" data-duration="0.12" data-track-index="8" data-volume="0.75" src="assets/sfx/flip.ogg"></audio>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s2-kicker", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.05);
+    tl.fromTo("#s2-crop", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 0.15);
+    tl.fromTo("#s2-b1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.6);
+    tl.fromTo("#s2-b2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.8);
+    tl.fromTo("#s2-b3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 1.0);
+    tl.fromTo("#s2-f1", { width: "0%" }, { width: "22%", duration: 0.5, ease: "power2.out" }, 1.0);
+    tl.fromTo("#s2-f2", { width: "0%" }, { width: "64%", duration: 0.5, ease: "power2.out" }, 1.15);
+    tl.fromTo("#s2-f3", { width: "0%" }, { width: "38%", duration: 0.5, ease: "power2.out" }, 1.3);
+
+    // beat-locked: the CALM flip
+    tl.fromTo(
+      "#s2-chip",
+      { opacity: 0, scale: 1.5, rotate: 3 },
+      { opacity: 1, scale: 1, rotate: -3, duration: 0.32, ease: "power4.in" },
+      1.6
+    );
+    tl.fromTo("#s2-sub", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 2.4);
+    tl.fromTo("#s2-throttle", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.2);
+    tl.to(["#s2-kicker-clip", "#s2-crop-clip", "#s2-bars-clip", "#s2-mood-clip", "#s2-sub-clip", "#s2-throttle-clip"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 4.05);
+    window.__timelines["s2"] = tl;
+  </script>
+</template>
