@@ -1,0 +1,211 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<audio id=\"land\"> has data-start=\"0.1\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#land",
+        "dataAttributes": {},
+        "sourceFile": "E:\\FKodeLabs\\Portfolio Projects\\MoodMusic\\brag-output\\composition-v3\\compositions\\s6-outro.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"0.1\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      }
+    ],
+    "filesScanned": 7
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 16.2,
+    "samples": [
+      0.9,
+      2.7,
+      4.5,
+      6.3,
+      8.1,
+      9.9,
+      11.7,
+      13.5,
+      15.3
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.9,
+      4.5,
+      8.1,
+      11.7,
+      15.3
+    ],
+    "checked": 5,
+    "passed": 5
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Read the room. Keep the frame.\" (6 words) is on screen 1.27 s (±0.01 s), under its 1.72 s floor: hold it about 0.5 s + 0.3 s a word (2.30 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Read the room. Keep the frame.",
+        "selector": "#t",
+        "dataAttributes": {},
+        "sourceFile": "compositions/s3-inter.html",
+        "bbox": {
+          "x": 93.81,
+          "y": 410.41,
+          "width": 701.22,
+          "height": 257.54
+        },
+        "time": 7.469,
+        "words": 6,
+        "seconds": 1.269,
+        "floorSeconds": 1.725,
+        "measured": [
+          {
+            "time": 7.103,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.228,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.352,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.477,
+            "opacity": 0.55,
+            "heightPx": 258
+          },
+          {
+            "time": 7.602,
+            "opacity": 0.98,
+            "heightPx": 258
+          },
+          {
+            "time": 7.726,
+            "opacity": 1,
+            "heightPx": 258
+          },
+          {
+            "time": 7.851,
+            "opacity": 1,
+            "heightPx": 258
+          },
+          {
+            "time": 8.349,
+            "opacity": 1,
+            "heightPx": 258
+          },
+          {
+            "time": 8.474,
+            "opacity": 1,
+            "heightPx": 258
+          },
+          {
+            "time": 8.598,
+            "opacity": 1,
+            "heightPx": 258
+          },
+          {
+            "time": 8.723,
+            "opacity": 0.66,
+            "heightPx": 258
+          },
+          {
+            "time": 8.848,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 8.972,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 9.097,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 130
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
